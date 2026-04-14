@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户评论分析引擎 - 演示版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f3f4f6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .nav {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .nav-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: #3b82f6;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+        .upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 16px;
+            transition: border-color 0.3s;
+        }
+        .upload-area:hover {
+            border-color: #3b82f6;
+        }
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            color: #9ca3af;
+        }
+        .upload-text {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        .upload-hint {
+            color: #9ca3af;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        .file-name {
+            color: #3b82f6;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 8px;
+            display: none;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #2563eb;
+        }
+        .btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        .progress {
+            margin-top: 20px;
+            display: none;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #3b82f6;
+            transition: width 0.3s;
+            width: 0%;
+        }
+        .progress-text {
+            margin-top: 8px;
+            color: #6b7280;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-label {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        .stat-value.blue { color: #3b82f6; }
+        .stat-value.green { color: #10b981; }
+        .stat-value.red { color: #ef4444; }
+        .stat-value.yellow { color: #f59e0b; }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .chart-container {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+        }
+        .chart-title {
+            color: #374151;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .download-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .download-btn {
+            padding: 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.3s;
+        }
+        .download-btn:hover {
+            background: #059669;
+        }
+        .download-btn.blue { background: #3b82f6; }
+        .download-btn.blue:hover { background: #2563eb; }
+        .download-btn.purple { background: #8b5cf6; }
+        .download-btn.purple:hover { background: #7c3aed; }
+        .download-btn.orange { background: #f59e0b; }
+        .download-btn.orange:hover { background: #d97706; }
+        .results {
+            display: none;
+        }
+        .sidebar {
+            position: fixed;
+            right: 20px;
+            top: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            max-height: calc(100vh - 40px);
+            overflow: hidden;
+        }
+        .sidebar-content {
+            padding: 20px;
+            max-height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .chat-message {
+            margin-bottom: 12px;
+            display: flex;
+            gap: 8px;
+        }
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+        .chat-bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+        .chat-message.bot .chat-bubble {
+            background: white;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+        }
+        .chat-message.user .chat-bubble {
+            background: #3b82f6;
+            color: white;
+        }
+        .chat-input {
+            display: flex;
+            gap: 8px;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .chat-input input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        .chat-input button {
+            padding: 10px 16px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .quick-questions {
+            margin-top: 16px;
+        }
+        .quick-questions label {
+            display: block;
+            color: #6b7280;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        .quick-question {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #f3f4f6;
+            color: #4b5563;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+        .quick-question:hover {
+            background: #e5e7eb;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow: hidden;
+        }
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .modal-body {
+            padding: 20px;
+            max-height: calc(80vh - 80px);
+            overflow-y: auto;
+            line-height: 1.6;
+            color: #374151;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+        }
+        .modal-close:hover {
+            color: #1f2937;
+        }
+        h1 { font-size: 20px; }
+        h2 { font-size: 16px; margin-top: 16px; }
+        h3 { font-size: 14px; }
+        p { font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav class="nav">
+            <div class="nav-title">
+                <div class="logo">📊</div>
+                <h1>客户评论分析引擎</h1>
+            </div>
+            <div>
+                状态: <span style="color: #10b981; font-weight: 600;">就绪</span>
+            </div>
+        </nav>
+
+        <!-- 上传区域 -->
+        <div class="card">
+            <div class="card-title">📤 上传文件</div>
+            
+            <div>
+                <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px;">客户评论文件 (Excel)</label>
+                <div class="upload-area" onclick="document.getElementById('reviewFile').click()">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">点击上传或拖拽文件到此处</div>
+                    <div class="upload-hint">支持 .xlsx, .xls 格式</div>
+                    <input type="file" id="reviewFile" accept=".xlsx,.xls" style="display: none" onchange="handleReviewFile(this)">
+                    <div class="file-name" id="reviewFileName"></div>
+                </div>
+            </div>
+
+            <div>
+                <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px;">标签方案文件 (Excel)</label>
+                <div class="upload-area" onclick="document.getElementById('schemeFile').click()">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">点击上传或拖拽文件到此处</div>
+                    <div class="upload-hint">支持 .xlsx, .xls 格式</div>
+                    <input type="file" id="schemeFile" accept=".xlsx,.xls" style="display: none" onchange="handleSchemeFile(this)">
+                    <div class="file-name" id="schemeFileName"></div>
+                </div>
+            </div>
+
+            <button class="btn" id="startBtn" onclick="startAnalysis()" disabled>开始分析</button>
+
+            <div class="progress" id="progress">
+                <div class="progress-text">
+                    <span id="progressText">正在处理...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div style="margin-top: 8px; color: #9ca3af; font-size: 12px;" id="currentStep"></div>
+            </div>
+        </div>
+
+        <!-- 结果展示 -->
+        <div class="results" id="results">
+            <div class="card">
+                <div class="card-title">📊 数据概览</div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">总评论数</div>
+                        <div class="stat-value blue" id="totalReviews">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">标签提及次数</div>
+                        <div class="stat-value green" id="totalMentions">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">负面评价次数</div>
+                        <div class="stat-value red" id="totalNegative">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">负面率</div>
+                        <div class="stat-value yellow" id="negativeRate">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📈 可视化图表</div>
+                <div class="grid-2">
+                    <div class="chart-container">
+                        <div class="chart-title">标签提及次数</div>
+                        <canvas id="mentionChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <div class="chart-title">负面评价分布</div>
+                        <canvas id="negativeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📥 下载报告</div>
+                <div class="download-grid">
+                    <button class="download-btn" onclick="alert('下载集成数据库')">
+                        <span>📊</span> 下载集成数据库
+                    </button>
+                    <button class="download-btn blue" onclick="alert('下载自动回复')">
+                        <span>💬</span> 下载自动回复
+                    </button>
+                    <button class="download-btn purple" onclick="alert('下载PPT报告')">
+                        <span>📊</span> 下载PPT报告
+                    </button>
+                    <button class="download-btn orange" onclick="showScript()">
+                        <span>📝</span> 下载视频脚本
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 侧边栏：聊天机器人 -->
+    <div class="sidebar">
+        <div class="sidebar-content">
+            <div class="card-title" style="margin-bottom: 16px;">🤖 智能助手</div>
+            
+            <div class="chat-container" id="chatContainer">
+                <div class="chat-message bot">
+                    <div class="chat-bubble">
+                        您好！我是智能评论分析助手。您可以问我关于评论数据的问题。
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="输入您的问题..." onkeypress="if(event.key==='Enter')sendChat()">
+                <button onclick="sendChat()">发送</button>
+            </div>
+
+            <div class="quick-questions">
+                <label>快捷问题：</label>
+                <button class="quick-question" onclick="quickQuery('提及做工质量的评论数？')">提及做工质量的评论数？</button>
+                <button class="quick-question" onclick="quickQuery('负面评论占比？')">负面评论占比？</button>
+                <button class="quick-question" onclick="quickQuery('各尺码的舒适度评分平均值？')">各尺码的舒适度评分平均值？</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 视频脚本模态框 -->
+    <div class="modal" id="scriptModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>视频脚本</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h1>开场</h1>
+                <p>各位管理团队成员，大家好。今天我们针对最新收集的用户评论进行分析汇报...</p>
+                
+                <h1>数据概览</h1>
+                <p>本次我们一共收集到有效用户评论396条...</p>
+                
+                <h1>SWOT分析</h1>
+                <h2>优势</h2>
+                <p>1. 当前仅有少量维度出现负面反馈...</p>
+                
+                <h2>劣势</h2>
+                <p>1. 没有突出的用户正向好评特征...</p>
+                
+                <h2>机会</h2>
+                <p>1. 当前负面问题暴露早，可以快速调整优化...</p>
+                
+                <h2>威胁</h2>
+                <p>1. 如果不及时处理已发现的问题...</p>
+                
+                <h1>行动建议</h1>
+                <h2>短期（1-3个月）</h2>
+                <p>1. 针对已经反馈尺码不合适的用户...</p>
+                
+                <h2>中期（3-6个月）</h2>
+                <p>1. 基于优化后的尺码和价格策略...</p>
+                
+                <h2>长期（6-12个月）</h2>
+                <p>1. 基于持续的用户反馈，迭代产品设计...</p>
+                
+                <h1>结尾</h1>
+                <p>本次我们基于现有评论，提前发现了价格和尺码两个维度的用户问题...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let reviewFile = null;
+        let schemeFile = null;
+
+        function handleReviewFile(input) {
+            if (input.files.length > 0) {
+                reviewFile = input.files[0];
+                document.getElementById('reviewFileName').textContent = reviewFile.name;
+                document.getElementById('reviewFileName').style.display = 'block';
+                checkReady();
+            }
+        }
+
+        function handleSchemeFile(input) {
+            if (input.files.length > 0) {
+                schemeFile = input.files[0];
+                document.getElementById('schemeFileName').textContent = schemeFile.name;
+                document.getElementById('schemeFileName').style.display = 'block';
+                checkReady();
+            }
+        }
+
+        function checkReady() {
+            const btn = document.getElementById('startBtn');
+            btn.disabled = !(reviewFile && schemeFile);
+        }
+
+        async function startAnalysis() {
+            if (!reviewFile || !schemeFile) return;
+
+            const btn = document.getElementById('startBtn');
+            btn.disabled = true;
+
+            const progress = document.getElementById('progress');
+            progress.style.display = 'block';
+
+            const steps = [
+                { text: '正在上传文件...', percent: 10 },
+                { text: '正在清洗数据...', percent: 25 },
+                { text: '正在进行语义匹配...', percent: 40 },
+                { text: '正在计算情感评分...', percent: 55 },
+                { text: '正在集成数据...', percent: 70 },
+                { text: '正在生成图表...', percent: 80 },
+                { text: '正在生成报告...', percent: 90 },
+                { text: '完成！', percent: 100 }
+            ];
+
+            for (let i = 0; i < steps.length; i++) {
+                await sleep(600);
+                updateProgress(steps[i].text, steps[i].percent);
+                document.getElementById('currentStep').textContent = `步骤 ${i + 1}/${steps.length}`;
+            }
+
+            showResults();
+            btn.disabled = false;
+        }
+
+        function updateProgress(text, percent) {
+            document.getElementById('progressText').textContent = text;
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        function showResults() {
+            document.getElementById('results').style.display = 'block';
+
+            const mockData = {
+                totalReviews: 396,
+                totalMentions: 1245,
+                totalNegative: 89,
+                negativeRate: 7.15,
+                mentionData: {
+                    labels: ['价格合理性', '做工质量', '舒适度', '外观设计', '尺码合适度'],
+                    data: [245, 198, 187, 165, 142]
+                },
+                negativeData: {
+                    labels: ['价格合理性', '尺码合适度', '做工质量', '舒适度', '外观设计'],
+                    data: [32, 28, 15, 9, 5]
+                }
+            };
+
+            document.getElementById('totalReviews').textContent = mockData.totalReviews;
+            document.getElementById('totalMentions').textContent = mockData.totalMentions;
+            document.getElementById('totalNegative').textContent = mockData.totalNegative;
+            document.getElementById('negativeRate').textContent = mockData.negativeRate + '%';
+
+            createCharts(mockData);
+        }
+
+        function createCharts(data) {
+            // 简化版图表（使用CSS）
+            const mentionChart = document.getElementById('mentionChart');
+            const negativeChart = document.getElementById('negativeChart');
+
+            const maxVal = Math.max(...data.mentionData.data);
+            mentionChart.innerHTML = data.mentionData.labels.map((label, i) => {
+                const percent = (data.mentionData.data[i] / maxVal) * 100;
+                return `
+                    <div style="margin-bottom: 8px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+                            <span>${label}</span>
+                            <span>${data.mentionData.data[i]}</span>
+                        </div>
+                        <div style="height: 20px; background: #e5e7eb; border-radius: 4px; overflow: hidden;">
+                            <div style="height: 100%; background: #3b82f6; width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const total = data.negativeData.data.reduce((a, b) => a + b, 0);
+            negativeChart.innerHTML = data.negativeData.labels.map((label, i) => {
+                const percent = ((data.negativeData.data[i] / total) * 100).toFixed(1);
+                return `
+                    <div style="margin-bottom: 8px; display: flex; align-items: center;">
+                        <div style="width: 80px; font-size: 12px;">${label}</div>
+                        <div style="flex: 1; height: 20px; background: ${getChartColor(i)}; margin: 0 8px; border-radius: 4px;"></div>
+                        <div style="width: 50px; text-align: right; font-size: 12px;">${percent}%</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getChartColor(index) {
+            const colors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6'];
+            return colors[index % colors.length];
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addChatMessage(message, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                let response = '';
+                if (message.includes('做工质量')) {
+                    response = '提及做工质量的评论数为198条。';
+                } else if (message.includes('负面')) {
+                    response = '负面评论占比为7.15%。';
+                } else if (message.includes('尺码')) {
+                    response = '各尺码的舒适度评分平均值：S: 0.75, M: 0.68, L: 0.62, XL: 0.58。';
+                } else {
+                    response = '我理解您的问题，但需要更具体的查询条件。您可以问：提及某标签的评论数、负面评论占比、各维度的平均评分等。';
+                }
+                addChatMessage(response, 'bot');
+            }, 500);
+        }
+
+        function quickQuery(question) {
+            document.getElementById('chatInput').value = question;
+            sendChat();
+        }
+
+        function addChatMessage(message, type) {
+            const container = document.getElementById('chatContainer');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'chat-message ' + type;
+            msgDiv.innerHTML = `<div class="chat-bubble">${message}</div>`;
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showScript() {
+            document.getElementById('scriptModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('scriptModal').style.display = 'none';
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // 点击模态框外部关闭
+        document.getElementById('scriptModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
