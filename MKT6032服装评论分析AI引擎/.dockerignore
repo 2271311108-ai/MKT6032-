@@ -1,0 +1,43 @@
+# Python缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# 虚拟环境
+venv/
+env/
+ENV/
+.venv
+
+# IDE配置
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 测试和临时文件
+output/
+*.tmp
+*.log
+
+# Git相关
+.git/
+.gitignore
+
+# 文档
+*.md
+!README.md
+
+# 启动脚本（云端不需要）
+*.bat
+*.command
+一键启动.py
+
+# 压缩包
+*.tar.gz
+*.zip

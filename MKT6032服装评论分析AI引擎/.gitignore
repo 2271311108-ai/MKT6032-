@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# 虚拟环境
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# 输出文件
+output/
+*.tmp
+*.log
+
+# 压缩包
+*.tar.gz
+*.zip
+
+# 文档（保留README.md）
+快速开始.md
+产品设计详细方案.md
+使用指南.md
+测试报告.md
+部署到HuggingFace指南.md
+快速部署HuggingFace.md
+界面预览.html
+
+# 启动脚本（云端不需要）
+启动引擎.bat
+启动引擎.command
+一键启动.py
+
+# 数据文件（示例除外）
+data/*.xlsx
+data/*.csv
+!sample_data.py

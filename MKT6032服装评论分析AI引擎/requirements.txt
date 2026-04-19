@@ -1,0 +1,25 @@
+# 服装评论分析AI引擎 - 依赖列表
+# Streamlit Web应用所需依赖
+
+# 核心框架
+streamlit>=1.28.0
+
+# 数据处理
+pandas>=1.5.0
+numpy>=1.21.0
+openpyxl>=3.0.0  # Excel文件读写
+
+# 可视化（使用Plotly替代Matplotlib，支持更多交互）
+plotly>=5.15.0
+
+# 词云（可选，用于生成词云图）
+# wordcloud>=1.9.0
+
+# Excel专用库（可选，增强导出功能）
+xlsxwriter>=3.0.0
+
+# 数据预览（可选）
+# altair>=5.0.0
+
+# 进阶可视化（可选）
+# pyecharts>=2.0.0
